@@ -1,11 +1,8 @@
 import { Box, Checkbox, Flex, Title } from "@mantine/core";
 import { useState } from "react";
 import { TodoInput } from "./TodoInput";
-
-type Todo = {
-  text: string;
-  checked: boolean;
-};
+import { Todo } from "./types";
+import { TodoCheckbox } from "./TodoCheckbox";
 
 export const TodoList = () => {
   const [todos, setTodos] = useState<Todo[]>([
@@ -37,17 +34,20 @@ export const TodoList = () => {
       },
     ]);
   };
+  const onTodoDeleted = (index: number) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
   return (
     <Box p="sm">
       <Title>Todos</Title>
       <Flex gap="sm" direction="column" py="sm">
         {todos.map((todo, index) => (
-          <Checkbox
+          <TodoCheckbox
+            onDeleted={() => onTodoDeleted(index)}
             key={index}
-            label={todo.text}
-            checked={todo.checked}
-            onChange={(e) =>
-              onTodoCheckChange(index, e.currentTarget.checked)
+            todo={todo}
+            onTodoCheckChange={(checked) =>
+              onTodoCheckChange(index, checked)
             }
           />
         ))}
