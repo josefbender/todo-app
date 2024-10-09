@@ -1,27 +1,47 @@
-import { Box, Checkbox, Flex, Title } from "@mantine/core";
+import { Box, Flex, Title } from "@mantine/core";
 import { useState } from "react";
 import { TodoInput } from "./TodoInput";
-import { Todo } from "./types";
+import { priorities, Todo, TodoPriority } from "./types";
 import { TodoCheckbox } from "./TodoCheckbox";
+import { DndContext, DragEndEvent } from "@dnd-kit/core";
+import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 
 export const TodoList = () => {
   const [todos, setTodos] = useState<Todo[]>([
     {
-      text: "hello",
+      id: crypto.randomUUID(),
+      text: "Redesign Website",
       checked: true,
+      priority: "low",
     },
     {
-      text: "hello",
-      checked: true,
+      id: crypto.randomUUID(),
+      text: "Do Laundry",
+      checked: false,
+      priority: "low",
     },
   ]);
-  const onTodoCheckChange = (
-    index: number,
-    checked: boolean
+  const onTodoCheckChange = (id: string, checked: boolean) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, checked } : todo
+      )
+    );
+  };
+  const onTodoTextChange = (id: string, text: string) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, text } : todo
+      )
+    );
+  };
+  const onTodoPriorityChange = (
+    id: string,
+    priority: TodoPriority
   ) => {
     setTodos(
-      todos.map((todo, i) =>
-        i === index ? { ...todo, checked } : todo
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, priority } : todo
       )
     );
   };
@@ -29,28 +49,56 @@ export const TodoList = () => {
     setTodos([
       ...todos,
       {
+        id: crypto.randomUUID(),
         text,
         checked: false,
+        priority: "low",
       },
     ]);
   };
-  const onTodoDeleted = (index: number) => {
-    setTodos(todos.filter((_, i) => i !== index));
+  const onTodoDeleted = (id: string) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
+  };
+  const onDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      setTodos((items) => {
+        const oldIndex = items.findIndex(
+          (todo) => todo.id === active.id
+        );
+        const newIndex = items.findIndex(
+          (todo) => todo.id === over?.id
+        );
+
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
   };
   return (
-    <Box p="sm">
+    <Box p="xl">
       <Title>Todos</Title>
       <Flex gap="sm" direction="column" py="sm">
-        {todos.map((todo, index) => (
-          <TodoCheckbox
-            onDeleted={() => onTodoDeleted(index)}
-            key={index}
-            todo={todo}
-            onTodoCheckChange={(checked) =>
-              onTodoCheckChange(index, checked)
-            }
-          />
-        ))}
+        <DndContext onDragEnd={onDragEnd}>
+          <SortableContext items={todos}>
+            {todos.map((todo) => (
+              <TodoCheckbox
+                onDeleted={() => onTodoDeleted(todo.id)}
+                key={todo.id}
+                todo={todo}
+                onTodoCheckChange={(checked) =>
+                  onTodoCheckChange(todo.id, checked)
+                }
+                onTodoTextChange={(text) =>
+                  onTodoTextChange(todo.id, text)
+                }
+                onTodoPriorityChange={(priority) =>
+                  onTodoPriorityChange(todo.id, priority)
+                }
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
       </Flex>
       <TodoInput onSubmit={onTodoAdded} />
     </Box>
