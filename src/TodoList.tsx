@@ -13,14 +13,23 @@ export const TodoList = () => {
       text: "Redesign Website",
       checked: true,
       priority: "low",
+      tags: ["one", "two"],
     },
     {
       id: crypto.randomUUID(),
       text: "Do Laundry",
       checked: false,
       priority: "low",
+      tags: ["three"],
     },
   ]);
+  const onTodoTagsChange = (id: string, tags: string[]) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, tags } : todo
+      )
+    );
+  };
   const onTodoCheckChange = (id: string, checked: boolean) => {
     setTodos(
       todos.map((todo) =>
@@ -53,6 +62,7 @@ export const TodoList = () => {
         text,
         checked: false,
         priority: "low",
+        tags: [],
       },
     ]);
   };
@@ -75,6 +85,7 @@ export const TodoList = () => {
       });
     }
   };
+  const allTags = todos.flatMap((todo) => todo.tags);
   return (
     <Box p="xl">
       <Title>Todos</Title>
@@ -83,6 +94,7 @@ export const TodoList = () => {
           <SortableContext items={todos}>
             {todos.map((todo) => (
               <TodoCheckbox
+                allTags={allTags}
                 onDeleted={() => onTodoDeleted(todo.id)}
                 key={todo.id}
                 todo={todo}
@@ -94,6 +106,9 @@ export const TodoList = () => {
                 }
                 onTodoPriorityChange={(priority) =>
                   onTodoPriorityChange(todo.id, priority)
+                }
+                onTodoTagsChange={(tags) =>
+                  onTodoTagsChange(todo.id, tags)
                 }
               />
             ))}

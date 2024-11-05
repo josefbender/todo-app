@@ -1,9 +1,12 @@
 import {
   ActionIcon,
   Box,
+  Card,
   Checkbox,
   CheckboxIndicator,
   Flex,
+  Pill,
+  TagsInput,
   TextInput,
 } from "@mantine/core";
 import { Todo, TodoPriority } from "./types";
@@ -15,13 +18,16 @@ import { useHover } from "@mantine/hooks";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { PriorityIcon } from "./PriorityIcon";
+import { TodoTags } from "./TodoTags";
 
 type TodoCheckboxProps = {
   todo: Todo;
   onTodoCheckChange: (checked: boolean) => void;
   onTodoTextChange: (text: string) => void;
   onTodoPriorityChange: (priority: TodoPriority) => void;
+  onTodoTagsChange: (tags: string[]) => void;
   onDeleted: () => void;
+  allTags: string[];
 };
 
 export const TodoCheckbox = ({
@@ -29,7 +35,9 @@ export const TodoCheckbox = ({
   onTodoCheckChange,
   onTodoTextChange,
   onTodoPriorityChange,
+  onTodoTagsChange,
   onDeleted,
+  allTags,
 }: TodoCheckboxProps) => {
   const { ref, hovered } = useHover();
   const {
@@ -54,7 +62,7 @@ export const TodoCheckbox = ({
         align={"center"}
         justify={"space-between"}
       >
-        <Flex gap="xs" align={"center"}>
+        <Flex gap="xs">
           <IconGripVertical
             {...listeners}
             size={12}
@@ -64,6 +72,7 @@ export const TodoCheckbox = ({
             }}
           />
           <CheckboxIndicator
+            mt="sm"
             checked={todo.checked}
             onClick={() => onTodoCheckChange(!todo.checked)}
           />
@@ -80,18 +89,27 @@ export const TodoCheckbox = ({
               variant="unstyled"
               onChange={(e) => onTodoTextChange(e.target.value)}
             />
-            <PriorityIcon
-              priority={todo.priority}
-              onClick={() =>
-                onTodoPriorityChange(
-                  todo.priority === "low"
-                    ? "medium"
-                    : todo.priority === "medium"
-                    ? "high"
-                    : "low"
-                )
-              }
-            />
+
+            <Flex gap={6}>
+              <PriorityIcon
+                priority={todo.priority}
+                onClick={() =>
+                  onTodoPriorityChange(
+                    todo.priority === "low"
+                      ? "medium"
+                      : todo.priority === "medium"
+                      ? "high"
+                      : "low"
+                  )
+                }
+              />
+              <TodoTags
+                editable={hovered}
+                onTagsChange={onTodoTagsChange}
+                tags={todo.tags}
+                allTags={allTags}
+              />
+            </Flex>
           </Box>
         </Flex>
         <ActionIcon

@@ -3,6 +3,7 @@ export type Todo = {
   text: string;
   checked: boolean;
   priority: TodoPriority;
+  tags: string[];
 };
 
 export const priorities = ["low", "medium", "high"] as const;
