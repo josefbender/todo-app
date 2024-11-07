@@ -1,24 +1,20 @@
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   ActionIcon,
   Box,
-  Card,
-  Checkbox,
   CheckboxIndicator,
   Flex,
-  Pill,
-  TagsInput,
   TextInput,
 } from "@mantine/core";
-import { Todo, TodoPriority } from "./types";
+import { useHover } from "@mantine/hooks";
 import {
   IconGripVertical,
   IconTrash,
 } from "@tabler/icons-react";
-import { useHover } from "@mantine/hooks";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { PriorityIcon } from "./PriorityIcon";
 import { TodoTags } from "./TodoTags";
+import { Todo, TodoPriority } from "../types";
+import { PriorityIcon } from "./PriorityIcon";
 
 type TodoCheckboxProps = {
   todo: Todo;

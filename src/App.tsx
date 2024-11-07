@@ -1,8 +1,8 @@
-import "@mantine/core/styles.css";
 import { MantineProvider } from "@mantine/core";
+import "@mantine/core/styles.css";
+import { DarkModeButton } from "./components/DarkModeButton";
+import { TodoList } from "./components/TodoList";
 import { theme } from "./theme";
-import { TodoList } from "./TodoList";
-import { DarkModeButton } from "./DarkModeButton";
 
 export default function App() {
   return (
